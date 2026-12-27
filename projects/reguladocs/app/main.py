@@ -3,7 +3,7 @@ import hashlib, hmac, os, sqlite3, uuid, subprocess
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Annotated
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile, Depends
+from fastapi import FastAPI, File, Header, HTTPException, UploadFile, Depends, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
@@ -163,10 +163,12 @@ def search(body: SearchRequest):
     return {"query":body.query,"results":ranked[:body.limit],"method":"lexical_overlap_v1","answer":"A busca retorna evidências; a interpretação deve ser feita a partir dos trechos citados."}
 
 @app.get("/documents", dependencies=[Depends(require_key)])
-def list_documents():
+def list_documents(limit: int = Query(default=50, ge=1, le=200), offset: int = Query(default=0, ge=0, le=1000000)):
+    """Lista documentos com paginação estável para evitar respostas sem limite."""
     with connect() as con:
-        rows=con.execute("SELECT id,filename,sha256,pages,created_at FROM documents ORDER BY created_at DESC").fetchall()
-    return {"items":[dict(r) for r in rows]}
+        total=con.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
+        rows=con.execute("SELECT id,filename,sha256,pages,created_at FROM documents ORDER BY created_at DESC, id LIMIT ? OFFSET ?", (limit,offset)).fetchall()
+    return {"items":[dict(r) for r in rows],"pagination":{"limit":limit,"offset":offset,"total":total,"has_more":offset+len(rows)<total}}
 
 @app.post("/answer", dependencies=[Depends(require_key)])
 async def answer_question(body: SearchRequest):

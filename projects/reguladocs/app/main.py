@@ -1,5 +1,5 @@
 from __future__ import annotations
-import hashlib, os, sqlite3, uuid, subprocess
+import hashlib, hmac, os, sqlite3, uuid, subprocess
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Annotated
@@ -37,7 +37,7 @@ class SQLAlchemyAdapter:
         for i in range(len(values)): statement=statement.replace("?",f":p{i}",1)
         return self.connection.execute(text(statement),bind)
 MAX_BYTES = int(os.getenv("MAX_PDF_BYTES", "12000000"))
-API_KEY = os.getenv("REGULADOCS_API_KEY", "local-dev-key")
+API_KEY = os.getenv("REGULADOCS_API_KEY", "")
 @asynccontextmanager
 async def lifespan(app):
     init_db()
@@ -76,7 +76,9 @@ def init_db():
             con.execute(text("CREATE TABLE IF NOT EXISTS chunks (id BIGSERIAL PRIMARY KEY, document_id TEXT NOT NULL REFERENCES documents(id), page INTEGER NOT NULL, content TEXT NOT NULL)"))
 
 def require_key(x_api_key: Annotated[str | None, Header()] = None):
-    if x_api_key != API_KEY:
+    if not API_KEY:
+        raise HTTPException(status_code=503, detail="Autenticação não configurada")
+    if not x_api_key or not hmac.compare_digest(x_api_key, API_KEY):
         raise HTTPException(status_code=401, detail="API key ausente ou inválida")
 
 def split_text(text: str, max_chars: int = 850, overlap: int = 120) -> list[str]:
@@ -95,7 +97,16 @@ def split_text(text: str, max_chars: int = 850, overlap: int = 120) -> list[str]
 
 @app.get("/health")
 def health():
-    return {"status":"ok", "service":"reguladocs", "storage":"postgresql" if _ENGINE is not None else "sqlite"}
+    return {"status":"ok", "service":"reguladocs"}
+
+@app.get("/ready")
+def readiness():
+    try:
+        with connect() as con:
+            con.execute("SELECT 1").fetchone()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Storage indisponível") from exc
+    return {"status":"ready", "storage":"postgresql" if _ENGINE is not None else "sqlite"}
 
 @app.post("/documents", dependencies=[Depends(require_key)])
 async def ingest_document(file: UploadFile = File(...)):
@@ -140,7 +151,7 @@ def score(query: str, content: str) -> float:
     hits=sum(1 for w in words if w.strip(".,:;()[]") in q)
     return hits / (len(q) ** 0.5 * (1 + len(words)/180))
 
-@app.post("/search")
+@app.post("/search", dependencies=[Depends(require_key)])
 def search(body: SearchRequest):
     with connect() as con:
         rows=con.execute("SELECT c.document_id,c.page,c.content,d.filename FROM chunks c JOIN documents d ON d.id=c.document_id").fetchall()
@@ -151,13 +162,13 @@ def search(body: SearchRequest):
     ranked.sort(key=lambda x:x["score"],reverse=True)
     return {"query":body.query,"results":ranked[:body.limit],"method":"lexical_overlap_v1","answer":"A busca retorna evidências; a interpretação deve ser feita a partir dos trechos citados."}
 
-@app.get("/documents")
+@app.get("/documents", dependencies=[Depends(require_key)])
 def list_documents():
     with connect() as con:
         rows=con.execute("SELECT id,filename,sha256,pages,created_at FROM documents ORDER BY created_at DESC").fetchall()
     return {"items":[dict(r) for r in rows]}
 
-@app.post("/answer")
+@app.post("/answer", dependencies=[Depends(require_key)])
 async def answer_question(body: SearchRequest):
     result=search(body); evidence=result["results"]
     if not evidence: return {"answer":"Não encontrei evidências nos documentos ingeridos para responder com segurança.","citations":[],"mode":"no_evidence"}

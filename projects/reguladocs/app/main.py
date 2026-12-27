@@ -166,7 +166,7 @@ def search(body: SearchRequest):
 def list_documents(limit: int = Query(default=50, ge=1, le=200), offset: int = Query(default=0, ge=0, le=1000000)):
     """Lista documentos com paginação estável para evitar respostas sem limite."""
     with connect() as con:
-        total=con.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
+        total=con.execute("SELECT COUNT(*) AS total FROM documents").fetchone()["total"]
         rows=con.execute("SELECT id,filename,sha256,pages,created_at FROM documents ORDER BY created_at DESC, id LIMIT ? OFFSET ?", (limit,offset)).fetchall()
     return {"items":[dict(r) for r in rows],"pagination":{"limit":limit,"offset":offset,"total":total,"has_more":offset+len(rows)<total}}
 

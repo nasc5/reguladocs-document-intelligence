@@ -42,3 +42,19 @@ def test_read_endpoints_require_auth():
 def test_readiness_checks_storage():
     with TestClient(app) as client:
         assert client.get('/ready').status_code==200
+
+def test_document_listing_pagination():
+    raw=pdf_bytes('Documento técnico sobre energia solar e geração distribuída.')
+    with TestClient(app) as client:
+        for i in range(3):
+            payload=pdf_bytes(f'Documento número {i} com conteúdo técnico distinto.')
+            response=client.post('/documents',headers={'x-api-key':'test-secret'},files={'file':(f'doc-{i}.pdf',payload,'application/pdf')})
+            assert response.status_code==200, response.text
+        first=client.get('/documents?limit=2&offset=0',headers={'x-api-key':'test-secret'})
+        second=client.get('/documents?limit=2&offset=2',headers={'x-api-key':'test-secret'})
+        assert first.status_code==200 and second.status_code==200
+        assert len(first.json()['items'])==2
+        assert len(second.json()['items'])==1
+        assert first.json()['pagination']['total']==4
+        assert first.json()['pagination']['has_more'] is True
+        assert second.json()['pagination']['has_more'] is False

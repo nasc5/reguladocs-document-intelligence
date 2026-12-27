@@ -1,10 +1,11 @@
 import os
+import tempfile
 import uuid
 
 import fitz
 from fastapi.testclient import TestClient
 
-os.environ["REGULADOCS_DB"] = f"/tmp/reguladocs-test-{uuid.uuid4().hex}.sqlite3"
+os.environ["REGULADOCS_DB"] = f"{tempfile.gettempdir()}/reguladocs-test-{uuid.uuid4().hex}.sqlite3"
 os.environ["REGULADOCS_API_KEY"] = "test-secret"
 
 from projects.reguladocs.app.main import app, connect

@@ -20,4 +20,4 @@ Documentação interativa: http://127.0.0.1:8011/docs
 - `POST /answer` — resposta baseada nas evidências recuperadas
 
 ## Limitações
-A busca é lexical, não um embedding search. OCR requer Tesseract. LLM é opcional e requer credenciais. SQLite é o padrão; PostgreSQL pode ser configurado por `DATABASE_URL`. Este é um protótipo de portfólio, não um serviço de produção.
+A busca é lexical, não embedding search. OCR requer Tesseract. LLM é opcional e requer credenciais. SQLite é o padrão; PostgreSQL pode ser configurado por `DATABASE_URL`. Este é um protótipo de portfólio, não um serviço de produção.

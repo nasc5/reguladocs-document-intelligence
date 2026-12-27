@@ -18,9 +18,9 @@ def test_upload_search_and_duplicate():
         r=client.post('/documents',headers={'x-api-key':'test-secret'},files={'file':('norma.pdf',raw,'application/pdf')})
         assert r.status_code==200, r.text
         doc_id=r.json()['document_id']
-        s=client.post('/search',json={'query':'geração distribuída solar'})
+        s=client.post('/search',headers={'x-api-key':'test-secret'},json={'query':'geração distribuída solar'})
         assert s.status_code==200 and s.json()['results'][0]['document_id']==doc_id
-        a=client.post('/answer',json={'query':'geração distribuída solar'})
+        a=client.post('/answer',headers={'x-api-key':'test-secret'},json={'query':'geração distribuída solar'})
         assert a.status_code==200 and a.json()['mode']=='evidence_only'
         dup=client.post('/documents',headers={'x-api-key':'test-secret'},files={'file':('norma.pdf',raw,'application/pdf')})
         assert dup.status_code==409
@@ -31,3 +31,14 @@ def test_reject_non_pdf_and_auth():
         assert bad.status_code==415
         noauth=client.post('/documents',files={'file':('x.pdf',b'%PDF-1.4','application/pdf')})
         assert noauth.status_code==401
+
+
+def test_read_endpoints_require_auth():
+    with TestClient(app) as client:
+        assert client.post('/search',json={'query':'regulatory document'}).status_code==401
+        assert client.get('/documents').status_code==401
+        assert client.post('/answer',json={'query':'regulatory document'}).status_code==401
+
+def test_readiness_checks_storage():
+    with TestClient(app) as client:
+        assert client.get('/ready').status_code==200

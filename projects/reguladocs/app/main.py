@@ -161,7 +161,8 @@ class SearchRequest(BaseModel):
     limit: int = Field(default=5, ge=1, le=20)
 
 def score(query: str, content: str) -> float:
-    q = {w.lower() for w in query.split() if len(w) > 2}\n    words = [w.lower() for w in content.split()]
+    q = {w.lower() for w in query.split() if len(w) > 2}
+    words = [w.lower() for w in content.split()]
     if not q or not words: return 0.0
     hits=sum(1 for w in words if w.strip(".,:;()[]") in q)
     return hits / (len(q) ** 0.5 * (1 + len(words)/180))

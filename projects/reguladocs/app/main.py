@@ -1,13 +1,21 @@
 from __future__ import annotations
-import hashlib, hmac, os, sqlite3, uuid, subprocess
+
+import asyncio
+import hashlib
+import hmac
+import os
+import sqlite3
+import subprocess
+import uuid
 from contextlib import asynccontextmanager, contextmanager
+from io import BytesIO
 from pathlib import Path
 from typing import Annotated
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile, Depends, Query
+
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
-from io import BytesIO
 
 BASE = Path(__file__).resolve().parents[1]
 DB_PATH = Path(os.getenv("REGULADOCS_DB", str(BASE / "reguladocs.sqlite3")))
@@ -109,7 +117,7 @@ def readiness():
     return {"status":"ready", "storage":"postgresql" if _ENGINE is not None else "sqlite"}
 
 @app.post("/documents", dependencies=[Depends(require_key)])
-async def ingest_document(file: UploadFile = File(...)):
+async def ingest_document(file: UploadFile = File(...)):  # noqa: B008
     filename = Path(file.filename or "document.pdf").name
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(415, "Somente arquivos PDF são aceitos")
@@ -125,7 +133,14 @@ async def ingest_document(file: UploadFile = File(...)):
                 import fitz
                 pdf=fitz.open(stream=raw, filetype="pdf")
                 pix=pdf[page_no-1].get_pixmap(matrix=fitz.Matrix(2,2), alpha=False)
-                proc=subprocess.run(["tesseract", "stdin", "stdout", os.getenv("OCR_LANG", "por")], input=pix.tobytes("png"), capture_output=True, timeout=45, check=False)
+                proc = await asyncio.to_thread(
+                    subprocess.run,
+                    ["tesseract", "stdin", "stdout", os.getenv("OCR_LANG", "por")],
+                    input=pix.tobytes("png"),
+                    capture_output=True,
+                    timeout=45,
+                    check=False,
+                )
                 if proc.returncode == 0: content=proc.stdout.decode("utf-8", errors="replace").strip()
             for chunk in split_text(content): pages.append((page_no, chunk))
     except Exception as exc:
@@ -146,7 +161,7 @@ class SearchRequest(BaseModel):
     limit: int = Field(default=5, ge=1, le=20)
 
 def score(query: str, content: str) -> float:
-    q=set(w.lower() for w in query.split() if len(w)>2); words=[w.lower() for w in content.split()]
+    q = {w.lower() for w in query.split() if len(w) > 2}\n    words = [w.lower() for w in content.split()]
     if not q or not words: return 0.0
     hits=sum(1 for w in words if w.strip(".,:;()[]") in q)
     return hits / (len(q) ** 0.5 * (1 + len(words)/180))

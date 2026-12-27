@@ -6,7 +6,7 @@ A Python/FastAPI application for ingesting public regulatory PDFs, extracting pa
 - PDF upload validation, size limits and SHA-256 deduplication.
 - Page-aware text extraction and chunking.
 - Search results linked to document and page.
-- API-key protection for write operations.
+- API-key protection for document ingestion, search, document listing and evidence-based answers.
 - Optional OCR and OpenAI-compatible LLM adapter.
 - SQLite by default, with PostgreSQL configuration documented.
 

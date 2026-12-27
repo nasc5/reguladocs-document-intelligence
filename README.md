@@ -1,0 +1,34 @@
+# RegulaDocs — Regulatory Document Intelligence
+
+A Python/FastAPI application for ingesting public regulatory PDFs, extracting page-level text, indexing evidence and retrieving passages with source references.
+
+## Capabilities
+- PDF upload validation, size limits and SHA-256 deduplication.
+- Page-aware text extraction and chunking.
+- Search results linked to document and page.
+- API-key protection for write operations.
+- Optional OCR and OpenAI-compatible LLM adapter.
+- SQLite by default, with PostgreSQL configuration documented.
+
+## Run locally
+Use Python 3.11+.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+pip install -e .
+uvicorn projects.reguladocs.app.main:app --reload --port 8011
+pytest -q
+```
+
+API docs: http://127.0.0.1:8011/docs
+
+## Scope and validation
+This is a portfolio prototype, not a production document-management system. Search is lexical; semantic retrieval is not claimed. OCR requires Tesseract. External LLM use is optional and requires user-provided credentials. Review `DATA_AND_VALIDATION.md` before interpreting results.
+
+## Security
+Never commit credentials, personal documents or confidential employer data. See [SECURITY.md](SECURITY.md).
+
+**Author:** Teresa Nascimento · Python · Statistics · Data Engineering · Energy Analytics

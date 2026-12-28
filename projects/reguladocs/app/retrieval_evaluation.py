@@ -4,7 +4,8 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 
 _TOKEN_RE = re.compile(r"[\wÀ-ÿ]+", flags=re.UNICODE)

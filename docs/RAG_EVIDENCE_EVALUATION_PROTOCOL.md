@@ -55,3 +55,9 @@ Record corpus version/checksums, extraction pipeline version, chunking parameter
 ## Interpretation limits
 
 Retrieval metrics evaluate ranking against a particular judgement set. They do not establish legal interpretation, regulatory completeness or answer faithfulness. Human review and source traceability remain essential.
+
+## 8. Operationalizing abstention and claim support
+
+The `answer_evidence_metrics` utility evaluates human-labelled cases with explicit answerable/abstained labels and per-claim evidence-support labels. It reports answerability accuracy, abstention precision/recall, missed and false abstentions, and supported/unsupported claim rates. It does not infer whether a citation entails a claim; those labels require human annotation or a separately validated adjudication process.
+
+Keep unanswerable queries in the benchmark. Report denominators and undefined rates as unavailable when a category is absent, rather than replacing them with zero. For conflicting or obsolete sources, annotate which source governs the query using an explicit policy (for example, issuing authority, effective date and supersession status) before scoring. Do not assume that the newest retrieval timestamp means the document is legally current.

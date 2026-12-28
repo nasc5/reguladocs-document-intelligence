@@ -39,8 +39,15 @@ def reciprocal_rank_fusion(*rankings: Iterable[dict[str, Any]], id_col: str = "c
     scores: dict[str, float] = {}
     records: dict[str, dict[str, Any]] = {}
     for ranking in rankings:
-        for rank, item in enumerate(ranking, start=1):
+        seen_in_ranking: set[str] = set()
+        for item in ranking:
+            if id_col not in item:
+                raise ValueError(f"Every ranked item must contain {id_col!r}")
             identifier = str(item[id_col])
+            if identifier in seen_in_ranking:
+                continue
+            seen_in_ranking.add(identifier)
+            rank = len(seen_in_ranking)
             scores[identifier] = scores.get(identifier, 0.0) + 1.0 / (rrf_k + rank)
             records.setdefault(identifier, dict(item))
     ordered = sorted(scores, key=lambda identifier: (-scores[identifier], identifier))

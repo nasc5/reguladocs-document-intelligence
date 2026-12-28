@@ -83,16 +83,16 @@ def test_answer_evidence_metrics_handles_missing_denominators():
     assert result["claim_support_rate"] is None
 
 
-@pytest.mark.parametrize("case", [
-    {"answerable": "yes", "abstained": False},
-    {"answerable": True, "abstained": 0},
-    {"answerable": False, "abstained": True, "claims": [True]},
-    {"answerable": True, "abstained": False, "claims": [1]},
+@pytest.mark.parametrize(("case", "exception"), [
+    ({"answerable": "yes", "abstained": False}, TypeError),
+    ({"answerable": True, "abstained": 0}, TypeError),
+    ({"answerable": False, "abstained": True, "claims": [True]}, ValueError),
+    ({"answerable": True, "abstained": False, "claims": [1]}, TypeError),
 ])
-def test_answer_evidence_metrics_rejects_invalid_labels(case):
+def test_answer_evidence_metrics_rejects_invalid_labels(case, exception):
     from projects.reguladocs.app.retrieval_evaluation import answer_evidence_metrics
 
-    with pytest.raises(ValueError):
+    with pytest.raises(exception):
         answer_evidence_metrics([case])
 
 

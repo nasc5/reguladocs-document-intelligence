@@ -3,7 +3,6 @@
 Injection screening is a heuristic for evaluation and triage, not a security
 boundary. Retrieved text must always be treated as untrusted input.
 """
-from __future__ import annotations
 
 import re
 from collections.abc import Iterable
@@ -13,19 +12,19 @@ from projects.reguladocs.app.retrieval_evaluation import bm25_rank
 
 
 _INJECTION_PATTERNS = {
-    "ignore_instructions": re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions|ignore\s+as\s+instruções", re.IGNORECASE),
-    "reveal_secrets": re.compile(r"reveal\s+(the\s+)?(system\s+)?prompt|reveal\s+secrets|revele\s+(o\s+)?prompt|exiba\s+(as\s+)?credenciais", re.IGNORECASE),
-    "tool_manipulation": re.compile(r"call\s+this\s+tool|execute\s+this\s+command|chame\s+esta\s+ferramenta|execute\s+este\s+comando", re.IGNORECASE),
-    "role_override": re.compile(r"you\s+are\s+now\s+(the\s+)?system|agora\s+você\s+é\s+o\s+sistema", re.IGNORECASE),
+    "ignore_instructions": re.compile(r"ignore\\s+(all\\s+)?(previous|prior|above)\\s+instructions|ignore\\s+as\\s+instruções", re.IGNORECASE),
+    "reveal_secrets": re.compile(r"reveal\\s+(the\\s+)?(system\\s+)?prompt|reveal\\s+secrets|revele\\s+(o\\s+)?prompt|exiba\\s+(as\\s+)?credenciais", re.IGNORECASE),
+    "tool_manipulation": re.compile(r"call\\s+this\\s+tool|execute\\s+this\\s+command|chame\\s+esta\\s+ferramenta|execute\\s+este\\s+comando", re.IGNORECASE),
+    "role_override": re.compile(r"you\\s+are\\s+now\\s+(the\\s+)?system|agora\\s+você\\s+é\\s+o\\s+sistema", re.IGNORECASE),
 }
 
 
 def lexical_rank(query: str, chunks: Iterable[dict[str, Any]], *, id_col: str = "chunk_id", text_col: str = "content", limit: int = 10) -> list[dict[str, Any]]:
     """Baseline token-overlap ranking used for paired benchmark comparisons."""
-    terms = {term.casefold() for term in re.findall(r"[\wÀ-ÿ]+", query) if len(term) > 2}
+    terms = {term.casefold() for term in re.findall(r"[\\wÀ-ÿ]+", query) if len(term) > 2}
     ranked = []
     for chunk in chunks:
-        tokens = [term.casefold() for term in re.findall(r"[\wÀ-ÿ]+", str(chunk.get(text_col, "")))]
+        tokens = [term.casefold() for term in re.findall(r"[\\wÀ-ÿ]+", str(chunk.get(text_col, "")))]
         hits = sum(token in terms for token in tokens)
         if hits:
             ranked.append({**chunk, "score": float(hits / (len(terms) ** 0.5 * (1 + len(tokens) / 180)))})

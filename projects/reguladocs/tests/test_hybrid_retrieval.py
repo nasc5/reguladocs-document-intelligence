@@ -1,5 +1,7 @@
 from projects.reguladocs.app.hybrid_retrieval import (
-    hybrid_rank, reciprocal_rank_fusion, screen_untrusted_text,
+    hybrid_rank,
+    reciprocal_rank_fusion,
+    screen_untrusted_text,
 )
 
 

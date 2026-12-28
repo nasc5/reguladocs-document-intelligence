@@ -54,3 +54,50 @@ def test_aggregate_benchmark_averages_queries():
 def test_metrics_reject_empty_relevance():
     with pytest.raises(ValueError, match="relevant"):
         retrieval_metrics([], ["a"], k=5)
+
+
+def test_answer_evidence_metrics_scores_abstention_and_claim_support():
+    from projects.reguladocs.app.retrieval_evaluation import answer_evidence_metrics
+
+    result = answer_evidence_metrics([
+        {"answerable": True, "abstained": False, "claims": [True, True, False]},
+        {"answerable": False, "abstained": True, "claims": []},
+        {"answerable": False, "abstained": False, "claims": [False]},
+        {"answerable": True, "abstained": True, "claims": []},
+    ])
+    assert result["answerability_accuracy"] == pytest.approx(0.5)
+    assert result["abstention_recall"] == pytest.approx(0.5)
+    assert result["correct_abstentions"] == 1
+    assert result["missed_abstentions"] == 1
+    assert result["false_abstentions"] == 1
+    assert result["unsupported_claim_rate"] == pytest.approx(2 / 4)
+
+
+def test_answer_evidence_metrics_handles_missing_denominators():
+    from projects.reguladocs.app.retrieval_evaluation import answer_evidence_metrics
+
+    result = answer_evidence_metrics([{
+        "answerable": True, "abstained": False, "claims": [],
+    }])
+    assert result["abstention_recall"] is None
+    assert result["claim_support_rate"] is None
+
+
+@pytest.mark.parametrize("case", [
+    {"answerable": "yes", "abstained": False},
+    {"answerable": True, "abstained": 0},
+    {"answerable": False, "abstained": True, "claims": [True]},
+    {"answerable": True, "abstained": False, "claims": [1]},
+])
+def test_answer_evidence_metrics_rejects_invalid_labels(case):
+    from projects.reguladocs.app.retrieval_evaluation import answer_evidence_metrics
+
+    with pytest.raises(ValueError):
+        answer_evidence_metrics([case])
+
+
+def test_answer_evidence_metrics_rejects_empty_benchmark():
+    from projects.reguladocs.app.retrieval_evaluation import answer_evidence_metrics
+
+    with pytest.raises(ValueError, match="At least one"):
+        answer_evidence_metrics([])

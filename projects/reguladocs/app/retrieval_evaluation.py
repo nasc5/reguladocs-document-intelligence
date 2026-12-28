@@ -1,13 +1,13 @@
 """Reproducible retrieval benchmark utilities without external services."""
 
-import math
+import math  # noqa: I001
 import re
 from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
 
-_TOKEN_RE = re.compile(r"[\\wÀ-ÿ]+", flags=re.UNICODE)
+_TOKEN_RE = re.compile(r"[\wÀ-ÿ]+", flags=re.UNICODE)
 
 
 def tokenize(text: str) -> list[str]:

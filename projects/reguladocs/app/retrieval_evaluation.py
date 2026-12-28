@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import math
-import re
 from collections import Counter
 from collections.abc import Iterable
+import re
 from typing import Any
 
 

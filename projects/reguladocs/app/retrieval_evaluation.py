@@ -66,7 +66,7 @@ def retrieval_metrics(
     if k < 1:
         raise ValueError("k must be >= 1")
     relevant = set(relevant_ids)
-    ranked = list(ranked_ids)
+    ranked = list(dict.fromkeys(ranked_ids))
     if not relevant:
         raise ValueError("At least one relevant identifier is required")
     top = ranked[:k]

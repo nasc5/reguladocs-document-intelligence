@@ -32,3 +32,19 @@ This is a portfolio prototype, not a production document-management system. Sear
 Never commit credentials, personal documents or confidential employer data. See [SECURITY.md](SECURITY.md).
 
 **Author:** Teresa Nascimento · Python · Statistics · Data Engineering · Energy Analytics
+
+
+## Retrieval evaluation laboratory
+
+The module projects/reguladocs/app/retrieval_evaluation.py provides:
+- A deterministic BM25 ranker for offline experiments.
+- Precision@k, Recall@k, MRR, MAP@k and nDCG@k.
+- Macro aggregation across benchmark queries.
+- Exact document/page citation precision against human-labelled evidence.
+
+These utilities are an evaluation layer; the API's existing lexical retrieval
+behavior is not silently replaced. Build a versioned benchmark with human
+judgments and compare retrievers on the same corpus and query split. Retrieval
+quality does not prove answer faithfulness. See
+docs/RETRIEVAL_BENCHMARK_PROTOCOL.md for dataset design, paired comparisons,
+unanswerable queries and prompt-injection evaluation.

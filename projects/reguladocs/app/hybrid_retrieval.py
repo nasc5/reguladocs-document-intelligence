@@ -4,7 +4,7 @@ Injection screening is a heuristic for evaluation and triage, not a security
 boundary. Retrieved text must always be treated as untrusted input.
 """
 
-import re
+import re  # noqa: I001
 from collections.abc import Iterable
 from typing import Any
 

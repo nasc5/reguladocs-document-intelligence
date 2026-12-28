@@ -48,3 +48,8 @@ judgments and compare retrievers on the same corpus and query split. Retrieval
 quality does not prove answer faithfulness. See
 docs/RETRIEVAL_BENCHMARK_PROTOCOL.md for dataset design, paired comparisons,
 unanswerable queries and prompt-injection evaluation.
+
+
+## Busca híbrida e avaliação adversarial
+
+O módulo `projects/reguladocs/app/hybrid_retrieval.py` combina BM25 e sobreposição lexical por Reciprocal Rank Fusion e oferece uma triagem heurística de padrões comuns de prompt injection em português e inglês. Isso é uma camada experimental offline: não substitui a busca da API nem constitui controle de segurança. Consulte `docs/HYBRID_RETRIEVAL_REDTEAM_PROTOCOL.md`.

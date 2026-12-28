@@ -156,7 +156,7 @@ def answer_evidence_metrics(cases: Iterable[dict[str, Any]]) -> dict[str, Any]:
     query_results: list[dict[str, Any]] = []
     for index, case in enumerate(rows):
         if not isinstance(case.get("answerable"), bool) or not isinstance(case.get("abstained"), bool):
-            raise ValueError("Each case requires boolean answerable and abstained fields")
+            raise TypeError("Each case requires boolean answerable and abstained fields")
         answerable, abstained = case["answerable"], case["abstained"]
         answerability_correct += int((not abstained) == answerable)
         if answerable:

@@ -6,8 +6,8 @@ boundary. Retrieved text must always be treated as untrusted input.
 from __future__ import annotations
 
 import re
-from typing import Any
 from collections.abc import Iterable
+from typing import Any
 
 from projects.reguladocs.app.retrieval_evaluation import bm25_rank
 

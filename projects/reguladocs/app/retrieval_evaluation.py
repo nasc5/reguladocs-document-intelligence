@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Iterable
 from collections import Counter
+from collections.abc import Iterable
 from typing import Any
 
 
@@ -38,9 +38,7 @@ def bm25_rank(
     n_docs = len(documents)
     lengths = [len(tokens) for tokens in tokenized]
     average_length = sum(lengths) / n_docs or 1.0
-    document_frequency = Counter(
-        term for tokens in tokenized for term in set(tokens)
-    )
+    document_frequency = Counter(term for tokens in tokenized for term in set(tokens))
     ranked = []
     for doc, tokens, length in zip(documents, tokenized, lengths):
         frequencies = Counter(tokens)
@@ -140,3 +138,4 @@ def aggregate_benchmark(
         },
         "query_results": results,
     }
+}

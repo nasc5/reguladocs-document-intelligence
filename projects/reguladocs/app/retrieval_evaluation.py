@@ -137,3 +137,59 @@ def aggregate_benchmark(
         },
         "query_results": results,
     }
+
+
+def answer_evidence_metrics(cases: Iterable[dict[str, Any]]) -> dict[str, Any]:
+    """Evaluate abstention and claim support using human-labelled query cases.
+
+    Each case requires boolean answerable and abstained fields. For answered
+    cases, claims is a list of booleans indicating whether each factual claim
+    is supported by cited source evidence. This scores human labels; it does
+    not determine entailment automatically.
+    """
+    rows = list(cases)
+    if not rows:
+        raise ValueError("At least one evaluation case is required")
+    answerability_correct = answerable_count = unanswerable_count = 0
+    correct_abstentions = false_abstentions = missed_abstentions = 0
+    supported_claims = unsupported_claims = 0
+    query_results: list[dict[str, Any]] = []
+    for index, case in enumerate(rows):
+        if not isinstance(case.get("answerable"), bool) or not isinstance(case.get("abstained"), bool):
+            raise ValueError("Each case requires boolean answerable and abstained fields")
+        answerable, abstained = case["answerable"], case["abstained"]
+        answerability_correct += int((not abstained) == answerable)
+        if answerable:
+            answerable_count += 1
+            false_abstentions += int(abstained)
+        else:
+            unanswerable_count += 1
+            correct_abstentions += int(abstained)
+            missed_abstentions += int(not abstained)
+        claims = case.get("claims", [])
+        if not isinstance(claims, list) or any(not isinstance(value, bool) for value in claims):
+            raise ValueError("claims must be a list of boolean evidence-support labels")
+        if abstained and claims:
+            raise ValueError("Abstained cases cannot contain answer claims")
+        supported = sum(claims)
+        unsupported = len(claims) - supported
+        supported_claims += supported
+        unsupported_claims += unsupported
+        query_results.append({"case_index": index, "answerable": answerable, "abstained": abstained, "claim_count": len(claims), "supported_claims": supported, "unsupported_claims": unsupported})
+    total_claims = supported_claims + unsupported_claims
+    return {
+        "queries": len(rows),
+        "answerability_accuracy": answerability_correct / len(rows),
+        "answerable_queries": answerable_count,
+        "unanswerable_queries": unanswerable_count,
+        "correct_abstentions": correct_abstentions,
+        "missed_abstentions": missed_abstentions,
+        "false_abstentions": false_abstentions,
+        "abstention_recall": correct_abstentions / unanswerable_count if unanswerable_count else None,
+        "abstention_precision": correct_abstentions / (correct_abstentions + false_abstentions) if correct_abstentions + false_abstentions else None,
+        "supported_claims": supported_claims,
+        "unsupported_claims": unsupported_claims,
+        "claim_support_rate": supported_claims / total_claims if total_claims else None,
+        "unsupported_claim_rate": unsupported_claims / total_claims if total_claims else None,
+        "query_results": query_results,
+    }

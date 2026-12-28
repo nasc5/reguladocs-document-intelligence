@@ -87,7 +87,7 @@ def test_answer_evidence_metrics_handles_missing_denominators():
     ({"answerable": "yes", "abstained": False}, TypeError),
     ({"answerable": True, "abstained": 0}, TypeError),
     ({"answerable": False, "abstained": True, "claims": [True]}, ValueError),
-    ({"answerable": True, "abstained": False, "claims": [1]}, TypeError),
+    ({"answerable": True, "abstained": False, "claims": [1]}, ValueError),
 ])
 def test_answer_evidence_metrics_rejects_invalid_labels(case, exception):
     from projects.reguladocs.app.retrieval_evaluation import answer_evidence_metrics

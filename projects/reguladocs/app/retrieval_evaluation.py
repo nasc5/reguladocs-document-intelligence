@@ -138,4 +138,3 @@ def aggregate_benchmark(
         },
         "query_results": results,
     }
-}

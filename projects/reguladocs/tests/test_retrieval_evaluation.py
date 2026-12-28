@@ -27,6 +27,13 @@ def test_retrieval_metrics_known_ranking():
     assert result["ndcg_at_k"] < 1.0
 
 
+def test_retrieval_metrics_deduplicates_repeated_document_ids():
+    result = retrieval_metrics({"a", "b"}, ["a", "a", "b"], k=3)
+    assert result["precision_at_k"] == pytest.approx(2 / 3)
+    assert result["recall_at_k"] == 1.0
+    assert result["reciprocal_rank"] == 1.0
+
+
 def test_citation_precision_checks_document_and_page_pair():
     result = citation_precision(
         [("doc-a", 2), ("doc-b", 9)],

@@ -2,7 +2,8 @@
 import pytest
 
 from projects.reguladocs.app.retrieval_evaluation import (
-    answer_evidence_metrics,\n    retrieval_metrics,
+    answer_evidence_metrics,
+    retrieval_metrics,
 )
 
 

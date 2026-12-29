@@ -1,5 +1,7 @@
 # RegulaDocs — Regulatory Document Intelligence
 
+[![Tests](https://github.com/nasc5/reguladocs-document-intelligence/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/nasc5/reguladocs-document-intelligence/actions/workflows/tests.yml) [![Quality and security](https://github.com/nasc5/reguladocs-document-intelligence/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/nasc5/reguladocs-document-intelligence/actions/workflows/quality.yml) [![CodeQL](https://github.com/nasc5/reguladocs-document-intelligence/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/nasc5/reguladocs-document-intelligence/actions/workflows/codeql.yml)
+
 A Python/FastAPI application for ingesting public regulatory PDFs, extracting page-level text, indexing evidence and retrieving passages with source references.
 
 ## Capabilities

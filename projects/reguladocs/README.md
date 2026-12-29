@@ -23,3 +23,8 @@ Documentação interativa: http://127.0.0.1:8011/docs
 
 ## Limitações
 A busca é lexical, não embedding search. OCR requer Tesseract. LLM é opcional e requer credenciais. SQLite é o padrão; PostgreSQL pode ser configurado por `DATABASE_URL`. Este é um protótipo de portfólio, não um serviço de produção.
+
+
+## Proveniência e validação empírica
+
+Use `projects/reguladocs/app/experiment_provenance.py` para gerar SHA-256 do arquivo de entrada e salvar manifestos de benchmark validados pelo contrato v1.0. O protocolo específico de dados, métricas, cortes de validação e limitações está em [EMPIRICAL_VALIDATION_RUNBOOK.md](../../docs/EMPIRICAL_VALIDATION_RUNBOOK.md). As regras de interoperabilidade entre os quatro projetos estão em [CROSS_PROJECT_BENCHMARK_INTEROPERABILITY.md](../../docs/CROSS_PROJECT_BENCHMARK_INTEROPERABILITY.md).

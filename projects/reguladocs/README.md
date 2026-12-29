@@ -8,12 +8,14 @@ Python, FastAPI, pypdf, SQLite/PostgreSQL, API key, cliente TypeScript e adaptad
 ## Executar
 ```bash
 pip install -r requirements.txt
+export REGULADOCS_API_KEY='gere-uma-chave-segura-com-pelo-menos-32-caracteres'
 uvicorn projects.reguladocs.app.main:app --reload --port 8011
 ```
 Documentação interativa: http://127.0.0.1:8011/docs
 
 ## Endpoints
-- `GET /health`
+- `GET /health` e `GET /ready`
+- Endpoints de documentos e busca exigem `X-API-Key`
 - `POST /documents` — upload PDF com `X-API-Key`
 - `GET /documents`
 - `POST /search` — busca lexical com referências de página

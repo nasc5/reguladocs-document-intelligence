@@ -28,7 +28,7 @@ pytest -q
 API docs: http://127.0.0.1:8011/docs
 
 ## Scope and validation
-This is a portfolio prototype, not a production document-management system. Search is lexical; semantic retrieval is not claimed. OCR requires Tesseract. External LLM use is optional and requires user-provided credentials. Review `DATA_AND_VALIDATION.md` before interpreting results.
+This is an experimental document-intelligence system, not a production document-management service. Search is lexical; semantic retrieval is not claimed. OCR requires Tesseract. External LLM use is optional and requires user-provided credentials. Review `DATA_AND_VALIDATION.md` before interpreting results.
 
 ## Security
 Never commit credentials, personal documents or confidential employer data. See [SECURITY.md](SECURITY.md).

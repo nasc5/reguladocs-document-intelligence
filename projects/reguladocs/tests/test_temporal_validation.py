@@ -38,8 +38,10 @@ def test_sliding_walk_forward_keeps_fixed_training_window():
 def test_walk_forward_rejects_impossible_or_invalid_splits():
     with pytest.raises(ValueError, match="insufficient"):
         walk_forward_splits(10, initial_train_size=8, test_size=3)
-    with pytest.raises(ValueError, match="no complete"):
-        walk_forward_splits(10, initial_train_size=6, test_size=2, step_size=10)
+    single = walk_forward_splits(
+        10, initial_train_size=6, test_size=2, step_size=10
+    )
+    assert len(single["folds"]) == 1
 
 
 def test_cusum_flags_a_clear_mean_shift_and_handles_constant_series():

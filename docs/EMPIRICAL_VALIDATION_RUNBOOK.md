@@ -1,4 +1,4 @@
-# Empirical validation runbook — RegulaDocs
+# Empirical validation runbook : RegulaDocs
 
 ## Status and data boundary
 
